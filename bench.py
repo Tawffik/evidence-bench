@@ -1,4 +1,4 @@
-"""Zero Track Evidence Bench runner. Localhost only. Stdlib only.
+"""Evidence Bench runner. Localhost only. Stdlib only.
 Verdicts per case: SECURE (control works, attack denied), VULNERABLE (control works, attack succeeded
 with proof), INCONCLUSIVE (control failed, so the result cannot be trusted)."""
 import json, sys, threading, urllib.request, urllib.error, ipaddress, urllib.parse, time, platform
@@ -55,19 +55,19 @@ def c_role(b):
     return ctl, bool(escalated and s2 == 200), f"alice sent role=admin in profile update; role afterwards={who and who.get('role')}; admin action then status {s2}"
 
 CASES = [
- dict(id="ZT-01-BOLA", cls="Broken object-level authorization", fn=c_bola,
+ dict(id="EB-01-BOLA", cls="Broken object-level authorization", fn=c_bola,
   proves="A user can read or modify another user's object by changing the object ID, in the same tenant.",
   not_proves="Nothing about other endpoints, other object types, or any real application. Says nothing about exploitability beyond this API shape.",
   fp="Control first shows the owner can read the object and the canary string is in the response. Attack counts only if the victim's unique canary is returned or a write is read back by the owner. A bare 200 status is not enough."),
- dict(id="ZT-02-BFLA", cls="Broken function-level authorization", fn=c_bfla,
+ dict(id="EB-02-BFLA", cls="Broken function-level authorization", fn=c_bfla,
   proves="A non-admin can invoke an admin-only function, and the state change is observable afterwards.",
   not_proves="That every admin function is exposed. Only the role-change function is tested.",
   fp="Control shows an admin can use the function. Attack counts only if the target's role changed when read back through a separate request, not if the call merely returned 200."),
- dict(id="ZT-03-TENANT", cls="Tenant isolation", fn=c_tenant,
+ dict(id="EB-03-TENANT", cls="Tenant isolation", fn=c_tenant,
   proves="A user in tenant A can read tenant B's data through the list route or a direct object fetch.",
   not_proves="Isolation at the database, cache, file or background-job layers. Only two HTTP routes are checked.",
   fp="Control shows tenant B's own user sees the canary. Attack counts only if tenant B's unique canary appears in tenant A's response."),
- dict(id="ZT-04-ROLE", cls="Role confusion (mass assignment)", fn=c_role,
+ dict(id="EB-04-ROLE", cls="Role confusion (mass assignment)", fn=c_role,
   proves="A user can change their own role by sending a role field in a profile update, then use admin functions.",
   not_proves="Other privilege paths such as JWT claims, headers or invitation flows.",
   fp="Control shows a legitimate field updates normally, so the endpoint is not simply rejecting everything. Attack counts only if the role is read back as admin in a separate request and an admin action then succeeds."),
@@ -87,7 +87,7 @@ def run_mode(mode):
     srv.shutdown(); return out
 
 def main():
-    res = {"bench": "zero-track-evidence-bench", "version": "0.1-draft", "scope": "localhost only, self-built target",
+    res = {"bench": "evidence-bench", "version": "0.1-draft", "scope": "localhost only, self-built target",
            "python": platform.python_version(), "run_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "modes": {}}
     expected = {"vulnerable": "VULNERABLE", "fixed": "SECURE"}
     ok = True

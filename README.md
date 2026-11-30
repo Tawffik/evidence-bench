@@ -1,4 +1,4 @@
-# Zero Track Evidence Bench (private draft v0.1)
+# Evidence Bench
 
 A small, runnable authorisation benchmark. It shows how I decide whether an authorization finding is real, and what each result does and does not prove.
 
@@ -24,10 +24,10 @@ Optional: `python3 target.py vulnerable 8099` runs the target alone for manual p
 ## Result (actual run, Python 3, Dec 1 2026)
 | Case | Class | Vulnerable build | Fixed build |
 |---|---|---|---|
-| ZT-01-BOLA | Broken object-level authorization | VULNERABLE | SECURE |
-| ZT-02-BFLA | Broken function-level authorization | VULNERABLE | SECURE |
-| ZT-03-TENANT | Tenant isolation | VULNERABLE | SECURE |
-| ZT-04-ROLE | Role confusion (mass assignment) | VULNERABLE | SECURE |
+| EB-01-BOLA | Broken object-level authorization | VULNERABLE | SECURE |
+| EB-02-BFLA | Broken function-level authorization | VULNERABLE | SECURE |
+| EB-03-TENANT | Tenant isolation | VULNERABLE | SECURE |
+| EB-04-ROLE | Role confusion (mass assignment) | VULNERABLE | SECURE |
 
 Self-check: PASS. Full evidence per case: `results.json`.
 

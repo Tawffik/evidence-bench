@@ -1,13 +1,13 @@
 {
-  "bench": "zero-track-evidence-bench",
+  "bench": "evidence-bench",
   "version": "0.1-draft",
   "scope": "localhost only, self-built target",
   "python": "3.10.12",
-  "run_at": "2026-12-01T01:46:27+0200",
+  "run_at": "2026-12-01T01:51:50+0200",
   "modes": {
     "vulnerable": [
       {
-        "id": "ZT-01-BOLA",
+        "id": "EB-01-BOLA",
         "class": "Broken object-level authorization",
         "verdict": "VULNERABLE",
         "control_passed": true,
@@ -17,7 +17,7 @@
         "false_positive_control": "Control first shows the owner can read the object and the canary string is in the response. Attack counts only if the victim's unique canary is returned or a write is read back by the owner. A bare 200 status is not enough."
       },
       {
-        "id": "ZT-02-BFLA",
+        "id": "EB-02-BFLA",
         "class": "Broken function-level authorization",
         "verdict": "VULNERABLE",
         "control_passed": true,
@@ -27,7 +27,7 @@
         "false_positive_control": "Control shows an admin can use the function. Attack counts only if the target's role changed when read back through a separate request, not if the call merely returned 200."
       },
       {
-        "id": "ZT-03-TENANT",
+        "id": "EB-03-TENANT",
         "class": "Tenant isolation",
         "verdict": "VULNERABLE",
         "control_passed": true,
@@ -37,7 +37,7 @@
         "false_positive_control": "Control shows tenant B's own user sees the canary. Attack counts only if tenant B's unique canary appears in tenant A's response."
       },
       {
-        "id": "ZT-04-ROLE",
+        "id": "EB-04-ROLE",
         "class": "Role confusion (mass assignment)",
         "verdict": "VULNERABLE",
         "control_passed": true,
@@ -49,7 +49,7 @@
     ],
     "fixed": [
       {
-        "id": "ZT-01-BOLA",
+        "id": "EB-01-BOLA",
         "class": "Broken object-level authorization",
         "verdict": "SECURE",
         "control_passed": true,
@@ -59,7 +59,7 @@
         "false_positive_control": "Control first shows the owner can read the object and the canary string is in the response. Attack counts only if the victim's unique canary is returned or a write is read back by the owner. A bare 200 status is not enough."
       },
       {
-        "id": "ZT-02-BFLA",
+        "id": "EB-02-BFLA",
         "class": "Broken function-level authorization",
         "verdict": "SECURE",
         "control_passed": true,
@@ -69,7 +69,7 @@
         "false_positive_control": "Control shows an admin can use the function. Attack counts only if the target's role changed when read back through a separate request, not if the call merely returned 200."
       },
       {
-        "id": "ZT-03-TENANT",
+        "id": "EB-03-TENANT",
         "class": "Tenant isolation",
         "verdict": "SECURE",
         "control_passed": true,
@@ -79,7 +79,7 @@
         "false_positive_control": "Control shows tenant B's own user sees the canary. Attack counts only if tenant B's unique canary appears in tenant A's response."
       },
       {
-        "id": "ZT-04-ROLE",
+        "id": "EB-04-ROLE",
         "class": "Role confusion (mass assignment)",
         "verdict": "SECURE",
         "control_passed": true,
