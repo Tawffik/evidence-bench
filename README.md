@@ -1,5 +1,8 @@
 # Evidence Bench
 
+[![bench](https://github.com/Tawffik/evidence-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/Tawffik/evidence-bench/actions/workflows/ci.yml)
+
+
 A small, runnable authorisation benchmark. It shows how I decide whether an authorization finding is real, and what each result does and does not prove.
 
 ## What it is
