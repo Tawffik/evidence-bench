@@ -87,7 +87,7 @@ def run_mode(mode):
     srv.shutdown(); return out
 
 def main():
-    res = {"bench": "evidence-bench", "version": "0.1-draft", "scope": "localhost only, self-built target",
+    res = {"bench": "evidence-bench", "version": "0.1", "scope": "localhost only, self-built target",
            "python": platform.python_version(), "run_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "modes": {}}
     expected = {"vulnerable": "VULNERABLE", "fixed": "SECURE"}
     ok = True
@@ -102,3 +102,4 @@ def main():
     print("self-check (vulnerable build flagged, fixed build clean):", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 if __name__ == "__main__": sys.exit(main())
+
