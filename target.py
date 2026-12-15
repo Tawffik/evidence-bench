@@ -81,3 +81,4 @@ if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "vulnerable"
     s = serve(mode, int(sys.argv[2]) if len(sys.argv) > 2 else 8099)
     print(f"{mode} target on http://127.0.0.1:{s.server_address[1]}"); s.serve_forever()
+

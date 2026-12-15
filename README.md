@@ -24,7 +24,7 @@ python3 bench.py     # Python 3 standard library only, no install
 ```
 Optional: `python3 target.py vulnerable 8099` runs the target alone for manual poking.
 
-## Result (actual run, Python 3, Dec 1 2026)
+## Result (sample run, Python 3.10.12, Dec 1 2026; CI uploads a fresh results.json on every run)
 | Case | Class | Vulnerable build | Fixed build |
 |---|---|---|---|
 | EB-01-BOLA | Broken object-level authorization | VULNERABLE | SECURE |
@@ -36,3 +36,4 @@ Self-check: PASS. Full evidence per case: `results.json`.
 
 ## Limits
 Single process, in-memory state, token auth only, one object type. Results on a target I wrote say my checks are discriminating, not that any real system is safe or unsafe.
+
