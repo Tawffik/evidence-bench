@@ -9,6 +9,9 @@ jobs:
         with:
           python-version: "3.x"
       - run: python3 bench.py
+      # The bench writes results.json and the README quotes a table from it. Nothing
+      # compared the two, so this step is the consumer that opens the record.
+      - run: python3 verify_readme.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

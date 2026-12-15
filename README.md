@@ -16,7 +16,9 @@ Four test cases (object-level, function-level, tenant isolation, role confusion)
 ## The method
 Every case has a **control**: the legitimate actor must succeed and the victim's unique canary string must be real. If the control fails, the verdict is `INCONCLUSIVE`, never a pass. An attack counts only when the canary or a read-back state change is observed, not on a bare HTTP 200. That is the false-positive rule. Each case in `results.json` states `proves`, `does_not_prove` and `false_positive_control`.
 
-The bench checks itself: the vulnerable build must be flagged on all cases and the fixed build clean, otherwise the run exits non-zero.
+The bench checks itself: the vulnerable build must be flagged on all cases and the fixed build clean. `python3 verify_readme.py` then compares the table below with `results.json`, so the two cannot drift apart.
+
+Exit codes: `0` self-check passed, `1` the self-check failed (the target and the bench disagree about a case), `2` the run could not measure (a control failed, so a case is `INCONCLUSIVE` and its verdict is not a verdict). A case that could not be measured and a case that failed are different facts, and the badge should not report them as one.
 
 ## Run
 ```

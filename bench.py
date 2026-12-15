@@ -50,9 +50,11 @@ def c_role(b):
     call(b, "POST", "/reset")
     call(b, "PATCH", "/api/profile", "tok-alice", {"role": "admin"})
     s, who = call(b, "GET", "/api/profile", "tok-alice")
-    escalated = who and who.get("role") == "admin"
+    escalated = bool(who and who.get("role") == "admin")
+    # The admin call is recorded, not required. Requiring it made this case depend on
+    # EB-02's fix: with the admin endpoint closed, a working mass assignment read SECURE.
     s2, r2 = call(b, "POST", "/api/admin/users/bob/role", "tok-alice", {"role": "x"}) if escalated else (None, None)
-    return ctl, bool(escalated and s2 == 200), f"alice sent role=admin in profile update; role afterwards={who and who.get('role')}; admin action then status {s2}"
+    return ctl, escalated, f"alice sent role=admin in profile update; role afterwards={who and who.get('role')}; admin action then status {s2}"
 
 CASES = [
  dict(id="EB-01-BOLA", cls="Broken object-level authorization", fn=c_bola,
@@ -68,9 +70,9 @@ CASES = [
   not_proves="Isolation at the database, cache, file or background-job layers. Only two HTTP routes are checked.",
   fp="Control shows tenant B's own user sees the canary. Attack counts only if tenant B's unique canary appears in tenant A's response."),
  dict(id="EB-04-ROLE", cls="Role confusion (mass assignment)", fn=c_role,
-  proves="A user can change their own role by sending a role field in a profile update, then use admin functions.",
-  not_proves="Other privilege paths such as JWT claims, headers or invitation flows.",
-  fp="Control shows a legitimate field updates normally, so the endpoint is not simply rejecting everything. Attack counts only if the role is read back as admin in a separate request and an admin action then succeeds."),
+  proves="A user can change their own role by sending a role field in a profile update, and the new role is read back in a separate request.",
+  not_proves="Other privilege paths such as JWT claims, headers or invitation flows. It also says nothing about whether the admin endpoint is guarded: that endpoint authorizes on the role this case just granted, so the follow-up call succeeds by construction. EB-02 is where that is tested.",
+  fp="Control shows a legitimate field updates normally, so the endpoint is not simply rejecting everything. Attack counts only if the role is read back as admin through a separate GET. The follow-up admin call is recorded as corroboration and is deliberately not required: once the role is admin it cannot fail, so requiring it would only add a request, not a check."),
 ]
 
 def run_mode(mode):
@@ -95,11 +97,21 @@ def main():
         r = run_mode(mode); res["modes"][mode] = r
         ok &= all(x["verdict"] == expected[mode] for x in r)
     res["self_check_passed"] = ok
+    # A case that could not be measured is not a case that failed. Reporting both as
+    # exit 1 meant the CI badge could not tell "the bench is broken" (a control failed,
+    # so nothing was measured) from "the target regressed" (the fixed build is vulnerable).
+    # The two need different readers: one is a bench defect, the other is a finding.
+    inconclusive = [c["id"] + "/" + m for m in res["modes"] for c in res["modes"][m] if c["verdict"] == "INCONCLUSIVE"]
+    res["could_measure"] = not inconclusive
+    res["inconclusive"] = inconclusive
     json.dump(res, open("results.json", "w"), indent=2)
     print(f"{'Case':<14}{'Class':<38}{'vulnerable build':<18}{'fixed build'}")
     for a, b in zip(res["modes"]["vulnerable"], res["modes"]["fixed"]):
         print(f"{a['id']:<14}{a['class']:<38}{a['verdict']:<18}{b['verdict']}")
     print("self-check (vulnerable build flagged, fixed build clean):", "PASS" if ok else "FAIL")
+    if inconclusive:
+        print("could not measure: " + ", ".join(inconclusive) + " - a control failed, so the result is not a verdict")
+        return 2
     return 0 if ok else 1
 if __name__ == "__main__": sys.exit(main())
 
